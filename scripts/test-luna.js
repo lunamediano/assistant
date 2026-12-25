@@ -1,5 +1,13 @@
 const { lunaReply } = require('../core/lunaReply');
 const cases = [
+  ['Jeg er usikker på formatet', 'Hvordan ser'],
+  ['Videokassett','logo'],
+  ['Film på spole','Super 8'],
+  ['Ukjent spilletid','kapasiteten'],
+  ['Hva koster det?', '1020 kr', ['Jeg har VHS', 'Tid?', '3 timer', 'Ok']],
+  ['Hva koster det?', '1635 kr', ['Betamax', 'Tid?', '3 timer', 'Ok']],
+  ['Prisforespørsel', 'VHS, 4 kassetter, ca. 3 t', ['Jeg har 4 VHS-kassetter','Tid?','3 timer','Ok']],
+  ['Lag en prisforespørsel', 'Betamax', ['VHS', 'Tid?', 'Betamax', 'Ok']],
   ['Kan dere digitalisere film?', 'spole'],
   ['Hva koster video?', '340 kr'],
   ['Jeg har VHS', 'timer'],
@@ -33,3 +41,24 @@ for (const [q, expected, messages = []] of cases) {
   if (!answer.includes(expected)) throw Error(q + ' -> ' + answer);
 }
 console.log(cases.length + ' kundespørsmål bestått');
+
+const draft = lunaReply('Lag en prisforespørsel', [
+  {role:'user',content:'Jeg har 5 VHS-kassetter og heter Testnavn'},
+  {role:'user',content:'4 timer'}
+]).draft;
+if (!draft.includes('VHS, 5 kassetter, ca. 4 t') || draft.includes('Testnavn')) throw Error('Utkast');
+
+const turns = [];
+for (const [content, expected] of [
+  ['Ukjent format','Hvordan ser'],
+  ['Videokassett','logo'],
+  ['VHS','opptakstiden'],
+  ['3 timer','1020 kr'],
+  ['Lag en prisforespørsel','VHS, ca. 3 t']
+]) {
+  const result = lunaReply(content, turns);
+  if (!result?.text.includes(expected)) throw Error(content);
+  turns.push({role:'user',content},{role:'assistant',content:result.text});
+}
+const switched = lunaReply('Lag en prisforespørsel', [...turns,{role:'user',content:'Betamax'}]);
+if (!switched.draft.includes('Betamax') || switched.draft.includes('3 t')) throw Error('Formatbytte');

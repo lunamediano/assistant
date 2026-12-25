@@ -205,6 +205,8 @@ module.exports = async (req, res) => {
       return res.status(200).json({
         ok: true,
         answer: result.text,
+        ...(result.actions ? { actions: result.actions } : {}),
+        ...(result.draft ? { draft: result.draft } : {}),
         text: result.text,
         suggestion: result.suggestion || null,
         meta,
