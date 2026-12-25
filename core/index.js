@@ -1,4 +1,5 @@
 // core/index.js
+const { lunaReply } = require('./lunaReply');
 const { detectFaq, handleFaq } = require('./handlers/faqHandler');
 const { detectCompanyIntent, handleCompanyIntent } = require('./handlers/companyHandler');
 const { detectPriceIntent, handlePriceIntent } = require('./handlers/priceHandler');
@@ -6,22 +7,14 @@ const { fallbackHandler } = require('./handlers/fallbackHandler');
 const { loadKnowledge } = require('../data/loadData');
 
 function deriveTopicFromHistory(history = []) {
-  const last = [...history].reverse().find(m => typeof m?.text === 'string' || typeof m?.content === 'string');
-  if (!last) return null;
-
-  const t = (last.topic || '').toLowerCase();
-  if (t) return t;
-
-  const text = (last.text || last.content || '').toLowerCase();
-  if (/vhs|videokassett|videobånd|videoband|video8|hi8|minidv|mini dv|digital8|video/.test(text)) return 'video';
-  if (/smalfilm|super ?8|8mm|8 mm|16mm|16 mm/.test(text)) return 'smalfilm';
-  if (/foto|bilde|bilder|dias|negativ/.test(text)) return 'foto';
-
-  const metaSrc = (last.meta && (last.meta.src || last.meta.source)) || '';
-  if (/\/video\.yml/i.test(metaSrc)) return 'video';
-  if (/\/smalfilm\.yml/i.test(metaSrc)) return 'smalfilm';
-  if (/\/foto\.yml/i.test(metaSrc)) return 'foto';
-
+  for (const last of history.slice(-12).reverse()) {
+    if (!last || last.role === 'assistant') continue;
+    const text = String(last.text || last.content || '').toLowerCase();
+    if (/vhs|videokassett|videobånd|video8|hi8|mini ?dv|digital8|video|betamax/.test(text)) return 'video';
+    if (/smalfilm|super ?8|8 ?mm|16 ?mm/.test(text)) return 'smalfilm';
+    if (/foto|bilde|dias|negativ/.test(text)) return 'foto';
+    if (['foto','video','smalfilm'].includes(last.topic)) return last.topic;
+  }
   return null;
 }
 
@@ -30,6 +23,8 @@ function createAssistant() {
 
   return {
     async handle({ text, history = [] }) {
+      const direct = lunaReply(text, history);
+      if (direct) return direct;
       const lower = (text || '').toLowerCase();
       const topicHint = deriveTopicFromHistory(history);
 

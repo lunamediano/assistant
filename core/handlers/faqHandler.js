@@ -54,7 +54,7 @@ function scoreItem(userText, item, opts = {}) {
 
   // 3) Topic-hint fra historikk
   const topicHint = opts.topicHint || null;
-  if (topicHint && tags.includes(topicHint)) score += 25;
+  if (score > 0 && topicHint && tags.includes(topicHint)) score += 10;
 
   // 4) Domene-booster/dempere
   const itemHayRaw = [q, ...(alts || []), ...(tags || [])].join(' ');
@@ -92,7 +92,7 @@ function scoreItem(userText, item, opts = {}) {
 
   // Hvis teksten bare sier "video" uten signaler, men topicHint finnes:
   // (Lett dytt – ikke like aggressivt)
-  if (!textVideoDigit && !textVideoProd && topicHint === 'video') {
+  if (score > 0 && !textVideoDigit && !textVideoProd && topicHint === 'video') {
     if (itemVideoDigit) score += 20;
     if (itemVideoProd)  score += 10;
   }
@@ -148,8 +148,7 @@ function detectFaq(userText, faqItems, opts = {}) {
 
   if (bestScore < 25) return null;
 
-  best._debug = { bestScore, candidates: candidates.sort((a,b)=>b.score-a.score).slice(0,5) };
-  return best;
+  return { ...best, _debug: { bestScore, candidates: candidates.sort((a,b)=>b.score-a.score).slice(0,5) } };
 }
 
 function handleFaq(item) {

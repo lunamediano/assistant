@@ -11,7 +11,7 @@ function norm(s) {
 }
 function has(text, ...needles) {
   const t = norm(text);
-  return needles.some(n => t.includes(norm(n)));
+  return needles.some(n => (' ' + t + ' ').includes(' ' + norm(n) + ' '));
 }
 
 function detectCompanyIntent(text) {
@@ -144,7 +144,7 @@ function handleCompanyIntent(intent, meta) {
       return {
         type: 'answer',
         text:
-          `Vi henter og leverer materiale i Vestfold. Fra andre steder i landet har vi andre løsninger. ` +
+          `Vi henter og leverer materiale i Vestfold og Oslo. Fra andre steder i landet har vi andre løsninger. ` +
           `Vennligst ta kontakt på telefon eller e-post for å gjøre en avtale.`,
         meta: { source: c._source }
       };

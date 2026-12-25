@@ -102,7 +102,7 @@ faq:
       - "åpningstider for levering"
       - "hente tid"
     a: |
-      **Ring gjerne på forhånd.** Våre åpningstider er **man–fre 10–16** (torsdag til **18**).
+      På Sem kan du levere og hente etter avtale mandag–fredag kl. 10–16. I Oslo må tidspunkt avtales på 22 12 00 84.
       Vi avtaler gjerne et tidspunkt som passer.
     tags: ["levering", "praktisk", "åpningstider", "henting"]
     boost: 0.7
@@ -132,7 +132,7 @@ faq:
       - "levering hjem"
       - "budtjeneste"
     a: |
-      Vi **henter og leverer i Vestfold**. Fra andre steder i landet finner vi løsninger.
+      Vi **henter og leverer i Vestfold og Oslo**. Fra andre steder i landet finner vi løsninger.
       Kontakt oss på **telefon eller e-post** for å avtale.
     tags: ["levering", "henting", "praktisk", "vestfold"]
     boost: 0.7

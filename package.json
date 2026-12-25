@@ -4,6 +4,7 @@
   "private": true,
   "type": "commonjs",
   "scripts": {
+    "test": "node scripts/test-luna.js",
     "dev:check": "node scripts/dev-check.js",
     "lint": "echo \"(valgfritt) legg til eslint senere\"",
     "format": "echo \"(valgfritt) legg til prettier senere\"",
